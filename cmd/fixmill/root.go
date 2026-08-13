@@ -12,10 +12,12 @@ import "github.com/spf13/cobra"
 //   - 10b: NewServeCmd()
 //   - future: NewMigrateCmd(), NewVersionCmd(), …
 func NewRootCmd() *cobra.Command {
-	return &cobra.Command{
+	cmd := &cobra.Command{
 		Use:   "fixmill",
 		Short: "fixmill — Sentry alerts → audited GitHub issues",
 		Long: "fixmill ingests Sentry event_alert webhooks, runs a payload-only " +
 			"LLM audit, and files deduplicated GitHub issues in the target repo.",
 	}
+	cmd.AddCommand(newServeCmd())
+	return cmd
 }
