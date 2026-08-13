@@ -5,10 +5,6 @@ import (
 	"testing"
 )
 
-// TestLoad_AllRequiredVarsSet_PopulatesEveryField is the happy path.
-// It sets every required env var to a recognisable dummy, calls Load,
-// and asserts the Config mirrors what was set. Defaults for optional
-// vars are verified separately.
 func TestLoad_AllRequiredVarsSet_PopulatesEveryField(t *testing.T) {
 	setRequiredEnv(t)
 
@@ -43,12 +39,8 @@ func TestLoad_AllRequiredVarsSet_PopulatesEveryField(t *testing.T) {
 	}
 }
 
-// TestLoad_DefaultsAppliedForOptionalVars asserts the spec-defined
-// defaults for MINIMAX_BASE_URL and MINIMAX_MODEL fire when the
-// variables are unset.
 func TestLoad_DefaultsAppliedForOptionalVars(t *testing.T) {
 	setRequiredEnv(t)
-	// Explicitly unset optionals in case the host env has them.
 	t.Setenv("MINIMAX_BASE_URL", "")
 	t.Setenv("MINIMAX_MODEL", "")
 
@@ -64,8 +56,6 @@ func TestLoad_DefaultsAppliedForOptionalVars(t *testing.T) {
 	}
 }
 
-// TestLoad_OptionalOverrideTakesPrecedence asserts that when the user
-// does set an optional variable, the override wins over the default.
 func TestLoad_OptionalOverrideTakesPrecedence(t *testing.T) {
 	setRequiredEnv(t)
 	t.Setenv("MINIMAX_BASE_URL", "https://custom.example/v1")
@@ -83,11 +73,6 @@ func TestLoad_OptionalOverrideTakesPrecedence(t *testing.T) {
 	}
 }
 
-// TestLoad_MissingRequiredVar_ErrorsWithVarName is the core contract
-// from #11's acceptance criteria: a missing required var must produce
-// an error that names the var, so the operator can fix it.
-//
-// Table-driven so we cover every required key in one test.
 func TestLoad_MissingRequiredVar_ErrorsWithVarName(t *testing.T) {
 	required := []string{
 		"SENTRY_CLIENT_SECRET",
@@ -102,11 +87,9 @@ func TestLoad_MissingRequiredVar_ErrorsWithVarName(t *testing.T) {
 	}
 	for _, key := range required {
 		t.Run(key, func(t *testing.T) {
-			// Start from a clean slate: every required var empty.
 			for _, k := range required {
 				t.Setenv(k, "")
 			}
-			// Set all except the one under test.
 			for _, k := range required {
 				if k != key {
 					t.Setenv(k, "dummy")
@@ -124,10 +107,6 @@ func TestLoad_MissingRequiredVar_ErrorsWithVarName(t *testing.T) {
 	}
 }
 
-// TestLoad_NonIntegerGitHubAppID_Errors is the most common operator
-// mistake after "forgot to set it": setting GITHUB_APP_ID to the App's
-// display name or a slug instead of the numeric ID. The error must
-// surface the parse failure.
 func TestLoad_NonIntegerGitHubAppID_Errors(t *testing.T) {
 	setRequiredEnv(t)
 	t.Setenv("GITHUB_APP_ID", "not-a-number")
@@ -141,8 +120,6 @@ func TestLoad_NonIntegerGitHubAppID_Errors(t *testing.T) {
 	}
 }
 
-// setRequiredEnv sets every required env var to a recognisable dummy
-// value. t.Setenv auto-restores on test cleanup.
 func setRequiredEnv(t *testing.T) {
 	t.Helper()
 	t.Setenv("SENTRY_CLIENT_SECRET", "sentry-secret")
